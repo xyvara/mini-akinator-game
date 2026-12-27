@@ -1,6 +1,6 @@
-# 🧞 Tagdi Akinator Game
+# 🧞 MindReader X
 
-**Think of a character. The Tagdi Genie will guess it.**
+**Think of a character. The MindReader Genie will guess it.**
 
 A premium mind-reading guessing game by **Xyvara Labs** — real or fictional, Bollywood or cricket, cartoon or superhero.
 
