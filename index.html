@@ -58,22 +58,23 @@ h1 em{color:#b07d2b;font-style:normal}
 .hidden{display:none!important}
 .fade{animation:fade .35s ease}
 @keyframes fade{from{opacity:0;transform:translateY(8px)}}
-.how{max-width:1020px;margin:auto;padding:56px 12vw 20px;position:relative;z-index:5}
+.topnav{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0 4px}.topnav a{color:#5e1515;text-decoration:none;border:2px solid #3a2418;background:#fff8ea;padding:9px 18px;font-size:16px;box-shadow:3px 3px 0 #3a2418}.topnav a:hover{background:#e8c476}.how{max-width:1020px;margin:auto;padding:56px 12vw 20px;position:relative;z-index:5}
 .how h2{color:#5e1515;font-size:34px}
 .how p,.how li{font-size:18px;line-height:1.6;color:#4a2f1d}
 footer{position:relative;z-index:5;text-align:center;padding:34px 12vw 46px;background:#2a1410;color:#e8d5ae}
 footer .btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:18px}
 footer a{color:#fff8ea;text-decoration:none;border:2px solid #c9973f;padding:11px 20px;font-size:16px}
-footer a:hover{background:#7c1f1f}
+footer a:hover{background:#7c1f1f}.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.cat{background:#fff8ea;border:2px solid #3a2418;box-shadow:5px 5px 0 #3a2418;padding:16px}.cat h3{margin:0 0 6px;color:#7c1f1f}.cat p{margin:0;font-size:16px}
 @media(max-width:820px){.scene{grid-template-columns:1fr}.genie{max-width:230px}.wrap,.how{padding-left:15vw;padding-right:15vw}.bubble{min-height:0}}
 </style></head><body>
 <div class="stage">
 <div class="curtain l"></div><div class="curtain r"></div><div class="valance"></div><div class="floor"></div>
 <div class="wrap">
 <div class="sign"><div class="small">Xyvara Labs presents</div><h1>MindReader <em>X</em></h1>
-<div class="tag">Think of someone. He will guess. He usually does.</div></div>
+<div class="tag">Think of someone. He will guess. He usually does.</div>
+<nav class="topnav"><a href="#play">Play</a><a href="#how">How it works</a><a href="#characters">Characters</a><a href="#help">Help</a></nav></div>
 
-<div class="scene">
+<div class="scene" id="play">
 <div class="geniebox">
 <!-- hand drawn genie, flat shapes on purpose -->
 <svg class="genie" viewBox="0 0 320 400" role="img" aria-label="The MindReader genie">
@@ -96,14 +97,12 @@ footer a:hover{background:#7c1f1f}
   <circle cx="86" cy="176" r="10" fill="none" stroke="#c9973f" stroke-width="6"/>
   <circle cx="234" cy="176" r="10" fill="none" stroke="#c9973f" stroke-width="6"/>
 </svg>
-<div class="lampnote">the genie, thinking</div>
 </div>
 
 <div>
 <div id="start" class="poster">
 <p class="bubble">Keep one name in your head. Bollywood, cricket, a cartoon, a superhero, anyone. Answer me honestly and watch.</p>
 <button class="bigbtn" onclick="start()">Start the show</button>
-<div class="facts"><div><b id="nchar">63</b><span>characters</span></div><div><b id="nq">35</b><span>questions he can ask</span></div><div><b>5</b><span>ways to answer</span></div></div>
 </div>
 
 <div id="game" class="poster hidden">
@@ -120,25 +119,44 @@ footer a:hover{background:#7c1f1f}
 </div>
 </div></div>
 
-<section class="how">
-<h2>How the trick works</h2>
-<p>No camera, no mind reading, sadly. Every answer you give cuts the list down. Yes and no are strong answers. Probably and probably not are weak ones, so he trusts them less. After each answer he picks the next question that splits the remaining names best. That is why the questions feel random but the guess lands fast.</p>
+<section class="how" id="how">
+<h2>How it works</h2>
+<p>Think of one name. Answer honestly. Every answer cuts the list down, so the guess comes fast. Proof from our test: 88 characters played, 76 guessed right first time, about 12 questions each.</p>
+</section>
+
+<section class="how" id="characters">
+<h2>Who can you think of?</h2>
+<p>88 names are in the game right now. Pick any one.</p>
+<div class="cats">
+<div class="cat"><h3>Movies</h3><p>Shah Rukh Khan, Salman Khan, Deepika Padukone and more</p></div>
+<div class="cat"><h3>Cricket and sport</h3><p>Virat Kohli, MS Dhoni, Messi, Ronaldo and more</p></div>
+<div class="cat"><h3>Singers</h3><p>Arijit Singh, Taylor Swift, Shreya Ghoshal and more</p></div>
+<div class="cat"><h3>Superheroes</h3><p>Spider-Man, Batman, Iron Man, Thor and more</p></div>
+<div class="cat"><h3>Cartoons</h3><p>Doraemon, Shinchan, Pikachu, Chhota Bheem and more</p></div>
+<div class="cat"><h3>Animals</h3><p>Lion, tiger, elephant, panda and more</p></div>
+</div>
+</section>
+
+<section class="how" id="help">
+<h2>Help</h2>
 <ul>
-<li>Think of one character and do not change midway. He notices.</li>
-<li>Don't know is a fair answer. It just helps him less.</li>
-<li>If he guesses wrong, tell him. He drops that name and keeps going.</li>
+<li>Do not change the name in the middle. He will get confused.</li>
+<li>Not sure about an answer? Tap Don't know. It is fine.</li>
+<li>Wrong guess? Tap No, keep guessing. He will try again.</li>
+<li>Tapped wrong by mistake? Use the back button.</li>
 </ul>
-<p>Proof from our own test run. We played all 88 characters against him with honest answers. He got 76 right on the first guess, about 12 questions each. The rest he gets on the keep guessing round.</p>
 </section>
 
 <footer>
 <div class="btns">
-<a href="#" onclick="start();window.scrollTo({top:0,behavior:'smooth'});return false">Play again</a>
+<a href="#play" onclick="start()">Play</a>
+<a href="#how">How it works</a>
+<a href="#characters">Characters</a>
+<a href="#help">Help</a>
 <a href="https://xyvara-labs.vercel.app">Xyvara Labs</a>
 <a href="https://github.com/xyvara/mini-akinator-game">GitHub</a>
-<a href="https://github.com/xyvara">More games</a>
 </div>
-MindReader X, made by Xyvara Labs. No data leaves your phone, the whole game runs on this page.
+MindReader X by Xyvara Labs. The game runs on your phone only.
 </footer>
 <script>
 const DATA={"q": ["Is your character a real person?", "Is your character alive today?", "Is your character male?", "Is your character Indian?", "Is your character an actor or screen entertainer?", "Is your character a singer or musician?", "Is your character a sportsperson?", "Is your character a cricketer?", "Is your character a footballer?", "Is your character a politician or national leader?", "Is your character a business or tech founder?", "Is your character fictional?", "Does your character have superpowers?", "Is your character from a cartoon or animation?", "Is your character an animal?", "Is your character a YouTuber or online creator?", "Is your character a historical figure?", "Is your character a scientist or inventor?", "Is your character known for comedy?", "Is your character a villain or bad guy?", "Does your character wear a special costume or uniform?", "Is your character famous from movies?", "Is your character a child or kid character?", "Does your character use magic?", "Does your character wear glasses?", "Is your character famous for a beard or moustache?", "Is your character female?", "Is your character royal — a king, queen or prince?", "Is your character a robot or machine?", "Can your character fly?", "Is your character famous for action or martial arts?", "Has your character captained a team?", "Is your character commonly kept as a pet at home?", "Is your character a god or from mythology?", "Is your character from another planet?"], "c": [["Shah Rukh Khan", "🎬", "King of Bollywood", "11111000000000000000010001000000000"], ["Salman Khan", "🎬", "Bhai of Bollywood", "11111000000000000000010000000000000"], ["Amitabh Bachchan", "🎬", "The Shahenshah of Indian cinema", "11111000000000000000010011000000000"], ["Akshay Kumar", "🎬", "Bollywood's Khiladi", "11111000000000000010010000000010000"], ["Deepika Padukone", "🎬", "Bollywood superstar", "11011000000000000000010000100000000"], ["Priyanka Chopra", "🎬", "Global Indian star", "11011100000000000000010000100000000"], ["Virat Kohli", "🏏", "King Kohli, cricket superstar", "11110011000000000000000001000001000"], ["Rohit Sharma", "🏏", "Hitman of Indian cricket", "11110011000000000000000001000001000"], ["MS Dhoni", "🏏", "Captain Cool", "11110011000000000000000001000001000"], ["Sachin Tendulkar", "🏏", "God of Cricket", "11110011000000000000000000000000000"], ["Lionel Messi", "⚽", "Football magician from Argentina", "11100010100000000000000001000001000"], ["Cristiano Ronaldo", "⚽", "CR7, football machine", "11100010100000000000000000000001000"], ["Narendra Modi", "🇮🇳", "Prime Minister of India", "11110000010000000000000011000000000"], ["Mahatma Gandhi", "🕊️", "Father of the Nation", "10110000010000001000000011000000000"], ["Albert Einstein", "🧠", "Genius physicist", "10100000000000001100000001000000000"], ["Isaac Newton", "🍎", "Gravity man", "10100000000000001100000000000000000"], ["Elon Musk", "🚀", "Tesla and SpaceX boss", "11100000001000000000000000000000000"], ["Bill Gates", "💻", "Microsoft co-founder", "11100000001000000000000010000000000"], ["Taylor Swift", "🎤", "Global pop superstar", "11000100000000000000000000100000000"], ["Michael Jackson", "🕺", "King of Pop", "10101100000000000000010000000000000"], ["Arijit Singh", "🎤", "Voice of a generation", "11110100000000000000000001000000000"], ["Lata Mangeshkar", "🎤", "Nightingale of India", "10010100000000000000000000100000000"], ["Shreya Ghoshal", "🎤", "Melody queen", "11010100000000000000000000100000000"], ["Kapil Sharma", "😂", "Comedy king of Indian TV", "11111000000000000010000001000000000"], ["CarryMinati", "📱", "India's roast king", "11110000000000010010000001000000000"], ["MrBeast", "📱", "World's biggest YouTuber", "11100000000000010000000000000000000"], ["Spider-Man", "🕷️", "Friendly neighbourhood hero", "00100000000110000000110000000100000"], ["Batman", "🦇", "The Dark Knight", "00100000000110000000110000000000000"], ["Superman", "🦸", "Man of Steel", "00100000000110000000110000000100001"], ["Iron Man", "🤖", "Genius in a metal suit", "00100000000110000000110000001100000"], ["Hulk", "💪", "Green rage machine", "00100000000110000000010000000000000"], ["Thor", "⚡", "God of Thunder", "00100000000110000000110101000100011"], ["Joker", "🃏", "Chaos clown villain", "00100000000100000011110000000000000"], ["Doraemon", "🔵", "Robot cat from the future", "00100000000101100000001000001100000"], ["Shinchan", "👦", "Naughty cartoon kid", "00100000000101000010001000000000000"], ["Pikachu", "⚡", "Electric Pokémon", "00000000000101100000001000000000000"], ["Mickey Mouse", "🐭", "Disney's famous mouse", "00100000000101100000000000000000000"], ["Tom", "🐱", "The cat who chases Jerry", "00100000000101100010000000000000000"], ["Jerry", "🐭", "The clever little mouse", "00100000000101100010001000000000000"], ["Chhota Bheem", "💪", "Dholakpur's little hero", "00110000000101000000001000000000000"], ["Motu", "🍽️", "Samosa lover from Furfuri Nagar", "00110000000101000010000001000000000"], ["Patlu", "🧠", "Motu's smart best friend", "00110000000101000010000010000000000"], ["Shaktimaan", "🦸", "India's own superhero", "00110000000110000000110000000100000"], ["Krrish", "🦸", "Bollywood superhero", "00110000000110000000110000000100000"], ["Baahubali", "👑", "Warrior prince of Mahishmati", "00110000000100000000110001010000000"], ["Gabbar Singh", "🔫", "Sholay's legendary villain", "00110000000100000001010001000000000"], ["Mogambo", "😈", "Mr. India villain — Mogambo khush hua", "00110000000100000001110000000000000"], ["Lion", "🦁", "King of the jungle", "00100000000000100000000001010000000"], ["Elephant", "🐘", "Gentle giant with a trunk", "00000000000000100000000000000000000"], ["Dog", "🐶", "Man's best friend", "00000000000000100000000000000000100"], ["Cat", "🐱", "Independent furry pet", "00000000000000100000000000000000100"], ["Horse", "🐴", "Fast four-legged runner", "00000000000000100000000000000010000"], ["Peacock", "🦚", "India's national bird", "00110000000000100000000000000100000"], ["Monkey", "🐵", "Tree-climbing mischief maker", "00000000000000100010000000000000000"], ["Panda", "🐼", "Black-and-white bamboo eater", "00000000000000100000001000000000000"], ["Penguin", "🐧", "Bird that swims, not flies", "00000000000000100000100000000000000"], ["Owl", "🦉", "Night bird with big eyes", "00000000000000100000000000000100000"], ["Harry Potter", "🪄", "The boy who lived", "00100000000100000000011110000000000"], ["Hermione Granger", "🪄", "Brightest witch of her age", "00000000000100000000011100100000000"], ["Sherlock Holmes", "🔍", "Master detective", "00100000000100000000010000000000000"], ["James Bond", "🕶️", "Agent 007", "00100000000100000000110000000000000"], ["Santa Claus", "🎅", "Christmas gift giver", "00100000000100000000000101000100000"], ["Wonder Woman", "🦸‍♀️", "Amazon warrior princess", "00000000000110000000110000110100000"], ["Ranbir Kapoor", "🎬", "Bollywood heartthrob", "11111000000000000000010001000000000"], ["Alia Bhatt", "🎬", "Bollywood star", "11011000000000000000010000100000000"], ["Hardik Pandya", "🏏", "Indian all rounder", "11110011000000000000000001000001000"], ["Jasprit Bumrah", "🏏", "Yorker king", "11110011000000000000000001000000000"], ["Neymar", "⚽", "Brazil football star", "11100010100000000000000001000000000"], ["Serena Williams", "🎾", "Tennis queen", "11000010000000000000000000100000000"], ["Usain Bolt", "⚡", "Fastest man alive", "11100010000000000000000000000010000"], ["Barack Obama", "🇺🇸", "Former US president", "11100000010000000000000000000000000"], ["Marie Curie", "🔬", "Radioactivity pioneer", "10000000000000001100000000100000000"], ["Nikola Tesla", "⚡", "Electric inventor", "10100000000000001100000001000000000"], ["Sundar Pichai", "💻", "Google boss from India", "11110000001000000000000010000000000"], ["Ed Sheeran", "🎤", "Shape of You singer", "11100100000000000000000001000000000"], ["Adele", "🎤", "Hello singer", "11000100000000000000000000100000000"], ["Deadpool", "🗡️", "Funny red hero", "00100000000110000010110000000000000"], ["Black Panther", "🐆", "King of Wakanda", "00100000000110000000110000010010000"], ["Shrek", "🟢", "Green ogre from the swamp", "00100000000101000010010000000000000"], ["Elsa", "❄️", "Frozen snow queen", "00000000000101000000010100110000000"], ["Naruto", "🍥", "Ninja who never gives up", "00100000000101000000001000000010000"], ["Goku", "🐉", "Saiyan warrior", "00100000000111000000000000000110001"], ["Tiger", "🐯", "Striped big cat", "00100000000000100000000000000010000"], ["Zebra", "🦓", "Striped horse cousin", "00000000000000100000000000000000000"], ["Giraffe", "🦒", "Tallest animal", "00000000000000100000000000000000000"], ["Kangaroo", "🦘", "Jumping pouch animal", "00000000000000100000001000000000000"], ["Zeus", "⚡", "Greek god of thunder", "00100000000110000000000101000100010"], ["Robin Hood", "🏹", "Steals from the rich", "00100000000100000000010000000010000"]]},Q=DATA.q,CH=DATA.c;
@@ -193,6 +211,5 @@ function guess(i,p){
 }
 function wrong(i){streak=0;excluded.add(i);scores[i]-=99;show('game');next()}
 function win(){streak++;document.getElementById('result').innerHTML=`<div class="face">🎩</div><h2>Told you.</h2><p class="bubble" style="min-height:0">Guessed in ${asked.size} questions. That is ${streak} win${streak>1?'s':''} in a row for the genie. Pick someone harder this time.</p><button class="bigbtn" onclick="start()">One more round</button>`}
-document.getElementById('nchar').textContent=CH.length;document.getElementById('nq').textContent=Q.length;
 document.addEventListener('keydown',e=>{const n=parseInt(e.key);if(n>=1&&n<=5&&!document.getElementById('game').classList.contains('hidden'))answer(n-1)});
 </script></body></html>
