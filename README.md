@@ -6,6 +6,8 @@ A premium mind-reading guessing game by **Xyvara Labs** — real or fictional, B
 
 ▶ **Play:** https://xyvara.github.io/mini-akinator-game/
 
+**⭐ Enjoyed it? Star this repo — it helps more players find MindReader X and tells us to add more characters.**
+
 ## How it plays
 - 63 characters: film stars, cricketers, footballers, leaders, singers, creators, superheroes, cartoon icons and animals
 - 35 smart questions, chosen adaptively — the genie always asks the question that splits the remaining characters best
