@@ -207,26 +207,91 @@ function wrong(i){streak=0;excluded.add(i);scores[i]-=99;show('game');next()}
 function win(){streak++;document.getElementById('result').innerHTML=`<div class="face">🎩</div><h2>Told you.</h2><p class="bubble" style="min-height:0">Guessed in ${asked.size} questions. That is ${streak} win${streak>1?'s':''} in a row for the genie. Pick someone harder this time.</p><button class="bigbtn" onclick="start()">One more round</button>`}
 document.addEventListener('keydown',e=>{const n=parseInt(e.key);if(n>=1&&n<=5&&!document.getElementById('game').classList.contains('hidden'))answer(n-1)});
 
-// jadu style slow music, made here with WebAudio, no song file, no copyright
-let actx=null,musicTimer=null,musicOn=false,noteI=0;
-const NOTES=[220,261.63,293.66,329.63,392,440,392,329.63,293.66,261.63,246.94,220];
-function playNote(f,when,dur,vol,type){
- const o=actx.createOscillator(),g=actx.createGain();o.type=type||'sine';o.frequency.value=f;
- g.gain.setValueAtTime(0,when);g.gain.linearRampToValueAtTime(vol,when+.08);
- g.gain.exponentialRampToValueAtTime(.0001,when+dur);
- o.connect(g).connect(actx.destination);o.start(when);o.stop(when+dur+.1);
+// classic jadu music, slow and soft, made here with WebAudio, no song file
+let actx=null,master=null,verb=null,musicTimer=null,musicOn=false,barI=0,nextBar=0;
+// slow 3/4 waltz feel. each bar: soft pad chord + music box notes on top
+const BARS=[
+ {pad:[110,164.81,261.63], mel:[440,523.25,659.25]},      // Am
+ {pad:[87.31,174.61,220],   mel:[698.46,523.25,440]},      // F
+ {pad:[98,196,246.94],      mel:[587.33,493.88,392]},      // G
+ {pad:[110,164.81,261.63],  mel:[523.25,659.25,440]},      // Am
+ {pad:[73.42,146.83,220],   mel:[587.33,440,349.23]},      // Dm
+ {pad:[110,164.81,261.63],  mel:[659.25,523.25,440]},      // Am
+ {pad:[82.41,164.81,246.94],mel:[493.88,622.25,493.88]},   // E
+ {pad:[110,164.81,261.63],  mel:[440,0,329.63]}            // Am, rest, soft end
+];
+const BEAT=1.05; // slow, one beat about one second
+function makeVerb(){
+ // small hall feeling from a generated echo, keeps notes soft not sharp
+ const len=actx.sampleRate*2.2, buf=actx.createBuffer(2,len,actx.sampleRate);
+ for(let ch=0;ch<2;ch++){const d=buf.getChannelData(ch);
+  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6);}
+ const c=actx.createConvolver();c.buffer=buf;return c;
 }
-function musicStep(){
- const t=actx.currentTime+.05,f=NOTES[noteI%NOTES.length];
- playNote(f,t,1.8,.045,'triangle');playNote(f*2,t+.02,1.1,.012,'sine');
- if(noteI%4===0)playNote(110,t,3.6,.03,'sine');
- noteI++;
+function bell(f,when,vol){
+ // music box tone: main note plus two quiet harmonics, long gentle decay
+ [[1,vol],[2,vol*.35],[3.01,vol*.1]].forEach(([m,v])=>{
+  const o=actx.createOscillator(),g=actx.createGain();
+  o.type='sine';o.frequency.value=f*m;
+  g.gain.setValueAtTime(0,when);
+  g.gain.linearRampToValueAtTime(v,when+.015);
+  g.gain.exponentialRampToValueAtTime(.0001,when+2.6);
+  o.connect(g);g.connect(master);g.connect(verb);
+  o.start(when);o.stop(when+2.8);
+ });
+}
+function padNote(f,when,dur){
+ // warm string pad, very low volume, slow in and slow out
+ const o=actx.createOscillator(),o2=actx.createOscillator(),g=actx.createGain(),fl=actx.createBiquadFilter();
+ o.type='triangle';o.frequency.value=f;
+ o2.type='sine';o2.frequency.value=f*1.003;
+ fl.type='lowpass';fl.frequency.value=650;
+ g.gain.setValueAtTime(0,when);
+ g.gain.linearRampToValueAtTime(.016,when+1.1);
+ g.gain.setValueAtTime(.016,when+dur-1.1);
+ g.gain.linearRampToValueAtTime(0,when+dur);
+ o.connect(fl);o2.connect(fl);fl.connect(g);g.connect(master);g.connect(verb);
+ o.start(when);o2.start(when);o.stop(when+dur+.1);o2.stop(when+dur+.1);
+}
+function harpGliss(when){
+ // tiny jadu sparkle once in a while, quiet
+ [880,1046.5,1318.5,1568].forEach((f,i)=>bell(f,when+i*.14,.008));
+}
+function scheduleBar(){
+ const bar=BARS[barI%BARS.length],t=nextBar;
+ bar.pad.forEach(f=>padNote(f,t,BEAT*3+.4));
+ bell(bar.pad[0]*2,t,.02); // soft bass root
+ bar.mel.forEach((f,i)=>{if(f)bell(f,t+i*BEAT,.032)});
+ if(barI%4===3)harpGliss(t+BEAT*2.2);
+ barI++;nextBar+=BEAT*3;
+}
+function musicTick(){
+ while(nextBar<actx.currentTime+.6)scheduleBar();
 }
 function toggleMusic(){
  const btn=document.getElementById('musicBtn');
- if(musicOn){clearInterval(musicTimer);musicOn=false;btn.textContent='Music off';return}
- if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();
- actx.resume();musicOn=true;btn.textContent='Music on';
- musicStep();musicTimer=setInterval(musicStep,1150);
+ if(musicOn){
+  musicOn=false;clearInterval(musicTimer);
+  master.gain.cancelScheduledValues(actx.currentTime);
+  master.gain.setValueAtTime(master.gain.value,actx.currentTime);
+  master.gain.linearRampToValueAtTime(0,actx.currentTime+.8);
+  setTimeout(()=>{if(!musicOn&&actx)actx.suspend()},900);
+  btn.textContent='Music off';btn.setAttribute('aria-pressed','false');return;
+ }
+ if(!actx){
+  actx=new (window.AudioContext||window.webkitAudioContext)();
+  master=actx.createGain();master.gain.value=0;
+  const soft=actx.createBiquadFilter();soft.type='lowpass';soft.frequency.value=4200;
+  master.connect(soft);soft.connect(actx.destination);
+  verb=makeVerb();const wet=actx.createGain();wet.gain.value=.35;
+  verb.connect(wet);wet.connect(master);
+ }
+ actx.resume();
+ master.gain.cancelScheduledValues(actx.currentTime);
+ master.gain.setValueAtTime(master.gain.value,actx.currentTime);
+ master.gain.linearRampToValueAtTime(.9,actx.currentTime+1.2);
+ musicOn=true;btn.textContent='Music on';btn.setAttribute('aria-pressed','true');
+ barI=0;nextBar=actx.currentTime+.15;musicTick();
+ musicTimer=setInterval(musicTick,400);
 }
 </script></body></html>
