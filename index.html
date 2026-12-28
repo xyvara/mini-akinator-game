@@ -56,6 +56,7 @@ h1 em{color:#b07d2b;font-style:normal}
 .guess{text-align:center}.guess .face{font-size:84px;line-height:1.1}.guess h2{font-size:44px;margin:6px 0;color:#5e1515}
 .conf{color:#b07d2b;font-weight:bold}
 .hidden{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .fade{animation:fade .35s ease}
 @keyframes fade{from{opacity:0;transform:translateY(8px)}}
 .musicfab{position:fixed;right:14px;top:46%;z-index:50;width:46px;height:46px;border-radius:50%;border:2px solid #3a2418;background:#fff8ea;color:#7c1f1f;font-size:22px;line-height:1;cursor:pointer;box-shadow:3px 3px 0 #3a2418;opacity:.92}.musicfab.on{background:#7c1f1f;color:#fff8ea}.musicfab:not(.on):after{content:'';position:absolute;left:7px;right:7px;top:21px;height:2px;background:#7c1f1f;transform:rotate(-35deg)}
@@ -107,6 +108,7 @@ footer a:hover{background:#7c1f1f}.cats{display:grid;grid-template-columns:repea
 <button class="bigbtn" onclick="start()">Start the show</button>
 </div>
 
+<div id="announcement" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 <div id="game" class="poster hidden">
 <div class="qnum" id="qnum">Question 1</div>
 <p class="bubble" id="question"></p>
@@ -146,7 +148,7 @@ const DATA={"q": ["Is your character a real person?", "Is your character alive t
 const ANS=[["Yes",1],["Probably",.75],["Don't know",.5],["Probably not",.25],["No",0]];
 const MOODS=["hmm, interesting","that narrows it","oh, I see","getting warmer","almost there","one more clue"];
 let scores,asked,history,currentQ,excluded,guesses=0,ansMap={};
-function start(){scores=CH.map(()=>0);asked=new Set();history=[];excluded=new Set();guesses=0;ansMap={};show('game');next()}
+function start(){scores=CH.map(()=>0);asked=new Set();history=[];excluded=new Set();guesses=0;ansMap={};show('game');next('New round. ')}
 function show(id){['start','game','result'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id))}
 function probs(){let m=Math.max(...scores),e=scores.map(s=>Math.exp(s-m)),t=e.reduce((a,b)=>a+b,0);return e.map(x=>x/t)}
 function best(){let p=probs(),bi=0;CH.forEach((c,i)=>{if(p[i]>p[bi]&&!excluded.has(i))bi=i});return[bi,p[bi]]}
@@ -179,10 +181,13 @@ function allowed(qi){
  if(stage<12)return !LATE.includes(qi);
  return true;
 }
-function next(){
+function announce(message){
+ document.getElementById('announcement').textContent=message;
+}
+function next(prefix=''){
  const[bi,bp]=best();
  let need=guesses===0?.88:.72;let pp2=probs();let second=Math.max(...pp2.filter((x,i)=>i!==bi&&!excluded.has(i)),0);
- if((asked.size>=10&&bp>need&&bp-second>.25)||asked.size>=25||asked.size>=Q.length)return guess(bi,bp);
+ if((asked.size>=10&&bp>need&&bp-second>.25)||asked.size>=25||asked.size>=Q.length)return guess(bi,bp,prefix);
  let p=probs(),bestQ=-1,bestScore=-1;
  for(let pass=0;pass<2;pass++){
   Q.forEach((_,qi)=>{
@@ -193,7 +198,7 @@ function next(){
   });
   if(bestQ>=0&&bestScore>=.015)break;
  }
- if(bestQ<0||bestScore<.015)return guess(bi,bp);
+ if(bestQ<0||bestScore<.015)return guess(bi,bp,prefix);
  currentQ=bestQ;
  const q=document.getElementById('question');
  q.textContent=Q[bestQ];q.classList.remove('fade');void q.offsetWidth;q.classList.add('fade');
@@ -202,7 +207,11 @@ function next(){
  document.getElementById('left').textContent=CH.filter((c,i)=>!excluded.has(i)&&p[i]>.002).length+' names still possible';
  document.getElementById('conf').textContent=Math.round(bp*100)+'%';
  document.getElementById('mood').textContent=MOODS[Math.min(MOODS.length-1,Math.floor(asked.size/3))];
- document.getElementById('answers').innerHTML=ANS.map((a,i)=>`<button onclick="answer(${i})"><b>${i+1}.</b>${a[0]}</button>`).join('');
+ // Keep the focused answer in place between questions.
+ const answers=document.getElementById('answers');
+ if(!answers.childElementCount)answers.innerHTML=ANS.map((a,i)=>`<button onclick="answer(${i})"><b aria-hidden="true">${i+1}.</b>${a[0]}</button>`).join('');
+ if(prefix)answers.firstElementChild.focus({preventScroll:true});
+ announce(prefix+'Question '+(asked.size+1)+': '+q.textContent+' Confidence: '+Math.round(bp*100)+'%.');
 }
 function answer(i){
  history.push({q:currentQ,scores:[...scores],excluded:[...excluded],ansMap:{...ansMap}});
@@ -230,14 +239,19 @@ async function wiki(name){
   box.innerHTML=html||'<p style="font-style:italic;color:#6b4423">No free photo found for this one.</p>';
  }catch(e){box.innerHTML='<p style="font-style:italic;color:#6b4423">Photo needs internet. Game still works offline.</p>'}
 }
-function guess(i,p){
+function guess(i,p,prefix){
  guesses++;show('result');let c=CH[i];
  let pp=probs();let close=CH.map((x,xi)=>[x[0],pp[xi]]).filter(x=>x[0]!==c[0]).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0]).join(' or ');
  document.getElementById('result').innerHTML=`<div class="qnum">he has it</div><div class="face">${c[1]}</div><h2>${c[0]}</h2><p class="bubble" style="min-height:0">${c[2]}. That is who you were thinking of, yes?</p><p class="conf">${Math.round(p*100)}% sure, ${asked.size} questions</p><p style="font-style:italic;color:#6b4423">close second guess was ${close}</p><div id="wiki"><p style='font-style:italic;color:#6b4423'>real photo loading</p></div><div class="row"><button class="bigbtn" style="flex:1" onclick="win()">Yes. How did you know</button><button class="plainbtn" onclick="wrong(${i})">No, keep guessing</button></div>`;
+ document.querySelector('#result button').focus({preventScroll:true});
+ announce(prefix+'My guess is '+c[0]+'. Is that correct?');
  wiki(c[0]);
 }
-function wrong(i){streak=0;excluded.add(i);scores[i]-=99;show('game');next()}
-function win(){streak++;document.getElementById('result').innerHTML=`<div class="face">🎩</div><h2>Told you.</h2><p class="bubble" style="min-height:0">Guessed in ${asked.size} questions. That is ${streak} win${streak>1?'s':''} in a row for the genie. Pick someone harder this time.</p><button class="bigbtn" onclick="start()">One more round</button>`}
+function wrong(i){streak=0;excluded.add(i);scores[i]-=99;show('game');next('Incorrect guess. Keep guessing. ')}
+function win(){streak++;document.getElementById('result').innerHTML=`<div class="face">🎩</div><h2>Told you.</h2><p class="bubble" style="min-height:0">Guessed in ${asked.size} questions. That is ${streak} win${streak>1?'s':''} in a row for the genie. Pick someone harder this time.</p><button class="bigbtn" onclick="start()">One more round</button>`;
+ document.querySelector('#result button').focus({preventScroll:true});
+ announce(document.querySelector('#result .bubble').textContent);
+}
 document.addEventListener('keydown',e=>{const n=parseInt(e.key);if(n>=1&&n<=5&&!document.getElementById('game').classList.contains('hidden'))answer(n-1)});
 
 // classic jadu music, slow and soft, made here with WebAudio, no song file
