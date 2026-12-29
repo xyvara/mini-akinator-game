@@ -113,7 +113,7 @@ footer a:hover{background:#7c1f1f}.cats{display:grid;grid-template-columns:repea
 <div class="meter"><span>how sure he is</span><div class="track"><div class="fill" id="prog"></div></div><span id="conf"></span></div>
 <div class="meta"><span id="left"></span><span id="mood"></span></div>
 <div class="answers" id="answers"></div>
-<div class="row"><button class="plainbtn" onclick="back()">← back, wrong tap</button><button class="plainbtn" onclick="start()">start over</button></div>
+<div class="row"><button id="backBtn" class="plainbtn" onclick="back()">← back, wrong tap</button><button class="plainbtn" onclick="start()">start over</button></div>
 </div>
 
 <div id="result" class="poster guess hidden"></div>
@@ -205,12 +205,28 @@ function next(){
  document.getElementById('answers').innerHTML=ANS.map((a,i)=>`<button onclick="answer(${i})"><b>${i+1}.</b>${a[0]}</button>`).join('');
 }
 function answer(i){
+  if(!beginQuestionAction())return;
  history.push({q:currentQ,scores:[...scores],excluded:[...excluded],ansMap:{...ansMap}});
  asked.add(currentQ);let v=ANS[i][1];ansMap[currentQ]=v;
  CH.forEach((c,ci)=>{let t=c[3][currentQ];if(t==='2')return;let truth=t==='1'?1:0;scores[ci]+=Math.log(1-Math.abs(v-truth)*.92+.02)});
  next();
 }
-function back(){let h=history.pop();if(!h)return;scores=h.scores;excluded=new Set(h.excluded);ansMap=h.ansMap;asked.delete(h.q);next()}
+let lastQuestionAction;
+function beginQuestionAction(){
+  // start() creates a new history, so a restart never inherits the previous lock.
+  if(lastQuestionAction?.history===history){
+    if(lastQuestionAction.waitingForPaint)return false;
+    const style=getComputedStyle(document.getElementById('question'));
+    if(style.animationName==='fade'&&style.animationPlayState==='running'&&style.opacity<1)return false;
+  }
+
+  // Give the new question a paint even when the fade is disabled or cancelled.
+  const action={history,waitingForPaint:true};
+  lastQuestionAction=action;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{action.waitingForPaint=false;}));
+  return true;
+}
+function back(){if(!history.length||!beginQuestionAction())return;let h=history.pop();scores=h.scores;excluded=new Set(h.excluded);ansMap=h.ansMap;asked.delete(h.q);next()}
 let streak=0;
 async function wiki(name){
  const box=document.getElementById('wiki');if(!box)return;
@@ -238,7 +254,20 @@ function guess(i,p){
 }
 function wrong(i){streak=0;excluded.add(i);scores[i]-=99;show('game');next()}
 function win(){streak++;document.getElementById('result').innerHTML=`<div class="face">🎩</div><h2>Told you.</h2><p class="bubble" style="min-height:0">Guessed in ${asked.size} questions. That is ${streak} win${streak>1?'s':''} in a row for the genie. Pick someone harder this time.</p><button class="bigbtn" onclick="start()">One more round</button>`}
-document.addEventListener('keydown',e=>{const n=parseInt(e.key);if(n>=1&&n<=5&&!document.getElementById('game').classList.contains('hidden'))answer(n-1)});
+document.addEventListener('keydown',e=>{
+  const isBack=e.key==='Backspace';
+  if(!isBack&&!/^[1-5]$/.test(e.key))return;
+  if(e.defaultPrevented||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey)return;
+  if(e.target.isContentEditable||e.target.closest?.('input,textarea,select,[role="textbox"]'))return;
+
+  const button=isBack
+    ? document.getElementById('backBtn')
+    : document.getElementById('answers').children[Number(e.key)-1];
+  if(!button||button.matches(':disabled')||button.closest('.hidden,[hidden],[inert],[aria-disabled="true"]'))return;
+
+  e.preventDefault();
+  if(!e.repeat)button.click();
+});
 
 // classic jadu music, slow and soft, made here with WebAudio, no song file
 let actx=null,master=null,verb=null,musicTimer=null,musicOn=false,barI=0,nextBar=0;
