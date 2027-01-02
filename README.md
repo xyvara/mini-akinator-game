@@ -19,4 +19,4 @@ A premium mind-reading guessing game by **Xyvara Labs** — real or fictional, B
 Single self-contained `index.html` — vanilla JavaScript, probabilistic scoring over a character/trait matrix, information-gain question selection. Hosted on GitHub Pages.
 
 ---
-Crafted by [Xyvara Labs](https://xyvara-labs.vercel.app) · [github.com/xyvara](https://github.com/xyvara)
+Crafted by [Xyvara Labs](https://xyvaralabs.cv) · [github.com/xyvara](https://github.com/xyvara)
